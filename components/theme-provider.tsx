@@ -29,9 +29,17 @@ const fallbackTheme: ThemeConfig = {
   }
 }
 
+function getInitialMode(): "light" | "dark" {
+  if (typeof document !== "undefined") {
+    if (document.documentElement.classList.contains("dark")) return "dark"
+    if (document.documentElement.classList.contains("light")) return "light"
+  }
+  return "dark"
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeConfig>(fallbackTheme)
-  const [mode, setMode] = useState<"light" | "dark">("dark")
+  const [mode, setMode] = useState<"light" | "dark">(getInitialMode)
 
   useEffect(() => {
     // Initial mode detection

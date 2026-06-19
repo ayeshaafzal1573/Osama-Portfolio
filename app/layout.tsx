@@ -88,6 +88,23 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${playfair.variable}`}>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var mode = localStorage.getItem('portfolio-theme-mode');
+                  if (!mode) {
+                    mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                  }
+                  document.documentElement.classList.add(mode);
+                } catch(e) {}
+              })();
+            `
+          }}
+        />
+      </head>
       <body className="font-inter antialiased">
         <ThemeProvider>
           <CustomCursor />
