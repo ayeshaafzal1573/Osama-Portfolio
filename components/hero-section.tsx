@@ -1,10 +1,12 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import {  Megaphone,
+import {
+  Megaphone,
   BarChart3,
   Palette,
-  Users, Sparkles} from "lucide-react"
+  Users, Sparkles, Linkedin
+} from "lucide-react"
 import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { usePortfolioConfig } from "@/lib/useConfig"
 import Image from "next/image"
@@ -148,10 +150,23 @@ export function HeroSection() {
           </div>
 
           <div className="space-y-4">
+            {/* Mobile Profile Image */}
+            <div className="flex lg:hidden justify-center mb-6 mt-2 relative">
+              <div className="absolute -inset-2 rounded-full opacity-40 blur-xl" style={{ background: "var(--gradient-main)" }} />
+              <div className="relative h-36 w-36 overflow-hidden rounded-full border-4 shadow-xl" style={{ borderColor: "var(--accent-primary)" }}>
+                <Image
+                  src={heroProfileImage}
+                  fill
+                  alt={heroName}
+                  className="object-cover"
+                />
+              </div>
+            </div>
+
             <p className="text-sm font-bold uppercase tracking-[0.25em]" style={{ color: "var(--accent-primary)" }}>
               {heroTitle}
             </p>
-            <h1 className="font-sora text-5xl font-extrabold leading-[1.1] md:text-6xl lg:text-7xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[color:var(--text-primary)] via-[color:var(--text-primary)] to-[color:var(--accent-primary)]">
+            <h1 className="font-sora text-5xl font-extrabold leading-[1.1] md:text-6xl lg:text-7xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-white md:from-[color:var(--text-primary)] md:via-[color:var(--text-primary)] to-[color:var(--accent-primary)]">
               {heroName}
             </h1>
 
@@ -185,27 +200,27 @@ export function HeroSection() {
           </div>
 
           {/* Quick  Badges */}
-        <div className="flex flex-wrap gap-4 py-2">
-  <div className="flex items-center gap-2 rounded-xl glass-card px-4 py-2 text-xs font-semibold">
-    <Megaphone className="h-4 w-4 text-[color:var(--accent-primary)]" />
-    <span>Social Media Management</span>
-  </div>
+          <div className="flex flex-wrap gap-4 py-2">
+            <div className="flex items-center gap-2 rounded-xl glass-card px-4 py-2 text-xs font-semibold">
+              <Megaphone className="h-4 w-4 text-[color:var(--accent-primary)]" />
+              <span>Social Media Management</span>
+            </div>
 
-  <div className="flex items-center gap-2 rounded-xl glass-card px-4 py-2 text-xs font-semibold">
-    <BarChart3 className="h-4 w-4 text-[color:var(--accent-secondary)]" />
-    <span>Meta Ads Management</span>
-  </div>
+            <div className="flex items-center gap-2 rounded-xl glass-card px-4 py-2 text-xs font-semibold">
+              <BarChart3 className="h-4 w-4 text-[color:var(--accent-secondary)]" />
+              <span>Meta Ads Management</span>
+            </div>
 
-  <div className="flex items-center gap-2 rounded-xl glass-card px-4 py-2 text-xs font-semibold">
-    <Palette className="h-4 w-4 text-[color:var(--accent-primary)]" />
-    <span>Graphic Design</span>
-  </div>
+            <div className="flex items-center gap-2 rounded-xl glass-card px-4 py-2 text-xs font-semibold">
+              <Palette className="h-4 w-4 text-[color:var(--accent-primary)]" />
+              <span>Graphic Design</span>
+            </div>
 
-  <div className="flex items-center gap-2 rounded-xl glass-card px-4 py-2 text-xs font-semibold">
-    <Users className="h-4 w-4 text-[color:var(--accent-secondary)]" />
-    <span>Lead Generation</span>
-  </div>
-</div>
+            <div className="flex items-center gap-2 rounded-xl glass-card px-4 py-2 text-xs font-semibold">
+              <Users className="h-4 w-4 text-[color:var(--accent-secondary)]" />
+              <span>Lead Generation</span>
+            </div>
+          </div>
 
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center pt-2">
             <button
@@ -216,7 +231,15 @@ export function HeroSection() {
               <Sparkles className="h-4 w-4" />
             </button>
 
-            
+            <a
+              href="https://www.linkedin.com/in/muhammad-osama-alam-807140141"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-full p-4 text-[color:var(--text-primary)] hover:text-[#0077B5] bg-[color:var(--surface)] hover:bg-white border border-[color:var(--card-border)] transition-all duration-300 hover:scale-[1.05] hover:shadow-lg cursor-pointer"
+              title="LinkedIn Profile"
+            >
+              <Linkedin className="h-6 w-6" />
+            </a>
           </div>
         </div>
 
