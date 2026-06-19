@@ -17,7 +17,7 @@ const fallbackTheme: ThemeConfig = {
     primaryColor: "#E60000",
     secondaryColor: "#990000",
     backgroundColor: "#FFFFFF",
-    textColor: "#000000",
+    textColor: "#1c1917",
     accentColor: "#FF0000",
   },
   dark: {
@@ -35,11 +35,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Initial mode detection
-    const savedMode = localStorage.getItem("portfolio-theme-mode") as "light" | "dark"
-    if (savedMode) {
-      setMode(savedMode)
-    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-      setMode("light")
+    try {
+      const savedMode = localStorage.getItem("portfolio-theme-mode") as "light" | "dark"
+      if (savedMode) {
+        setMode(savedMode)
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        setMode("light")
+      }
+    } catch (e) {
+      console.warn("localStorage not available, using default mode", e)
     }
 
     // Initial theme load
@@ -85,7 +89,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleMode = () => {
     setMode(prev => {
       const newMode = prev === "light" ? "dark" : "light"
-      localStorage.setItem("portfolio-theme-mode", newMode)
+      try {
+        localStorage.setItem("portfolio-theme-mode", newMode)
+      } catch (e) {
+        console.warn("localStorage not available, mode saved in memory only", e)
+      }
       return newMode
     })
   }
@@ -109,6 +117,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     root.style.setProperty("--accent", t.accentColor)
     root.style.setProperty("--accent-primary", t.accentColor || t.primaryColor)
     root.style.setProperty("--accent-secondary", t.secondaryColor || t.accentColor)
+    root.style.setProperty("--hero-text-start", mode === "dark" ? "#ffffff" : t.textColor)
+    root.style.setProperty("--hero-text-mid", mode === "dark" ? "#ffffff" : t.textColor)
 
     // Background & surface colors derived from background
     root.style.setProperty("--bg-primary", t.backgroundColor)

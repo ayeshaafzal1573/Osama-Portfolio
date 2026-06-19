@@ -166,7 +166,7 @@ export function HeroSection() {
             <p className="text-sm font-bold uppercase tracking-[0.25em]" style={{ color: "var(--accent-primary)" }}>
               {heroTitle}
             </p>
-            <h1 className="font-sora text-5xl font-extrabold leading-[1.1] md:text-6xl lg:text-7xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-white md:from-[color:var(--text-primary)] md:via-[color:var(--text-primary)] to-[color:var(--accent-primary)]">
+            <h1 className="font-sora text-5xl font-extrabold leading-[1.1] md:text-6xl lg:text-7xl tracking-tight text-[color:var(--text-primary)] bg-clip-text text-transparent bg-gradient-to-r from-[color:var(--hero-text-start)] via-[color:var(--hero-text-mid)] to-[color:var(--accent-primary)]">
               {heroName}
             </h1>
 

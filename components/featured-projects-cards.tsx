@@ -40,9 +40,9 @@ export function FeaturedProjectsCards() {
       : projects.filter((p) => p.category === selectedCategory);
 
   const getMediaSource = (project: Project) => project.video || project.thumbnail;
-  const videoExtensions = [".mp4", ".webm", ".ogg"]; // Adjust if needed
   const isVideoSource = (source: string) =>
-    videoExtensions.some((ext) => source.toLowerCase().includes(ext));
+    source.startsWith("data:video/") ||
+    [".mp4", ".webm", ".ogg"].some((ext) => source.toLowerCase().includes(ext));
 
   if (loading) {
     return (

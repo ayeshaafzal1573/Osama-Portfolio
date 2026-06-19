@@ -19,6 +19,9 @@
   --accent-secondary: #990000;
   --accent-soft: #ffe5e5;
 
+  --hero-text-start: #1c1917;
+  --hero-text-mid: #1c1917;
+
   --ring-soft: rgba(230, 0, 0, 0.28);
   --card-border: rgba(230, 0, 0, 0.22);
 
@@ -38,9 +41,37 @@
   --accent-primary: #d946ef;
   --accent-secondary: #a855f7;
   --accent-soft: #fae8ff;
+  --hero-text-start: #3b0764;
+  --hero-text-mid: #3b0764;
   --ring-soft: rgba(217, 70, 239, 0.25);
   --card-border: rgba(217, 70, 239, 0.16);
   --gradient-main: linear-gradient(115deg, #a855f7 0%, #d946ef 45%, #ec4899 100%);
+}
+
+.light {
+  --bg-primary: #faf8f3;
+  --bg-secondary: #ffffff;
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-strong: rgba(255, 255, 255, 0.92);
+  --glass-bg: rgba(255, 255, 255, 0.65);
+
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+
+  --accent-primary: #e60000;
+  --accent-secondary: #990000;
+  --accent-soft: #ffe5e5;
+
+  --hero-text-start: #1c1917;
+  --hero-text-mid: #1c1917;
+
+  --ring-soft: rgba(230, 0, 0, 0.28);
+  --card-border: rgba(230, 0, 0, 0.22);
+
+  --gradient-main: linear-gradient(115deg,
+      #990000 0%,
+      #e60000 45%,
+      #ff3333 100%);
 }
 
 .dark {
@@ -53,6 +84,8 @@
   --accent-primary: #38bdf8;
   --accent-secondary: #22d3ee;
   --accent-soft: #0f2f49;
+  --hero-text-start: #ffffff;
+  --hero-text-mid: #ffffff;
   --ring-soft: rgba(56, 189, 248, 0.35);
   --card-border: rgba(71, 85, 105, 0.5);
   --gradient-main: linear-gradient(115deg, #38bdf8 0%, #818cf8 45%, #22d3ee 100%);
@@ -68,6 +101,8 @@
   --accent-primary: #2563eb;
   --accent-secondary: #0284c7;
   --accent-soft: #dbeafe;
+  --hero-text-start: #172554;
+  --hero-text-mid: #172554;
   --ring-soft: rgba(37, 99, 235, 0.35);
   --card-border: rgba(37, 99, 235, 0.2);
   --gradient-main: linear-gradient(115deg, #2563eb 0%, #38bdf8 50%, #60a5fa 100%);

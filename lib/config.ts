@@ -72,6 +72,7 @@ export interface Project {
   description: string;
   thumbnail: string;
   gallery: string[];
+  video?: string;
   videoUrl?: string;
   category?: string;
 }
@@ -126,6 +127,9 @@ export async function loadConfig(): Promise<PortfolioConfig> {
 
   // Deep merge
   let mergedConfig = deepMerge(defaultConfig, storedConfig);
+
+  // Theme should always come from config.json, not localStorage
+  mergedConfig.theme = defaultConfig.theme;
 
   // Migration for old theme structure
   if (mergedConfig.theme && !mergedConfig.theme.light) {

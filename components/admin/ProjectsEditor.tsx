@@ -12,6 +12,7 @@ const emptyProject: Project = {
   title: "",
   thumbnail: "",
   gallery: [],
+  video: "",
   videoUrl: "",
   category: "",
 };
@@ -82,6 +83,17 @@ export default function ProjectsEditor() {
     const reader = new FileReader();
     reader.onload = () => {
       setEditing({ ...editing, thumbnail: reader.result as string });
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!editing) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      setEditing({ ...editing, video: reader.result as string });
     };
     reader.readAsDataURL(file);
   };
@@ -324,15 +336,33 @@ export default function ProjectsEditor() {
             </div>
 
             {/* Video Support */}
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold text-[color:var(--text-primary)]">Video URL (Optional)</label>
-              <input
-                name="videoUrl"
-                value={editing.videoUrl ?? ""}
-                onChange={handleChange}
-                placeholder="https://... (mp4 link, youtube URL, etc.)"
-                className="input-shell w-full rounded-xl px-4 py-2.5 text-sm"
-              />
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-[color:var(--text-primary)]">Upload Video (Optional)</label>
+                <input
+                  type="file"
+                  accept="video/*"
+                  onChange={handleVideoUpload}
+                  className="block w-full text-sm text-[color:var(--text-secondary)] file:mr-3 file:rounded-lg file:border-0 file:bg-[color:var(--accent-soft)] file:px-4 file:py-2 file:text-sm file:font-semibold hover:file:bg-[color:var(--accent-primary)] hover:file:text-white file:transition-colors file:cursor-pointer"
+                />
+                {editing.video && (
+                  <video
+                    src={editing.video}
+                    className="mt-2 h-24 rounded-lg border border-[color:var(--card-border)] object-cover"
+                    controls
+                  />
+                )}
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-semibold text-[color:var(--text-primary)]">Or External Video URL</label>
+                <input
+                  name="videoUrl"
+                  value={editing.videoUrl ?? ""}
+                  onChange={handleChange}
+                  placeholder="https://... (youtube URL, vimeo, etc.)"
+                  className="input-shell w-full rounded-xl px-4 py-2.5 text-sm"
+                />
+              </div>
             </div>
 
             {/* Actions */}
