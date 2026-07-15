@@ -7,6 +7,36 @@ import { showToast } from "@/components/admin/Toast";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import { Plus, GripVertical, Pencil, Trash2, Image as ImageIcon, ExternalLink, Github, FolderKanban, X } from "lucide-react";
 
+function compressImage(file: File, maxDim = 1200, quality = 0.7): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("Failed to load image"));
+      img.src = reader.result as string;
+    };
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
+const MAX_IMAGE_SIZE = 300 * 1024; // 300KB raw – compressed will be smaller
+const MAX_VIDEO_SIZE = 500 * 1024;
+
 const emptyProject: Project = {
   id: "",
   title: "",
@@ -51,22 +81,19 @@ export default function ProjectsEditor() {
     setEditing({ ...editing, [name]: value });
   };
 
-  const handleGalleryUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!editing) return;
     const files = e.target.files;
     if (!files) return;
 
-    const promises = Array.from(files).map((file) => {
-      return new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.readAsDataURL(file);
-      });
-    });
-
-    Promise.all(promises).then((dataUrls) => {
+    try {
+      const dataUrls = await Promise.all(
+        Array.from(files).map((file) => compressImage(file))
+      );
       setEditing({ ...editing, gallery: [...(editing.gallery || []), ...dataUrls] });
-    });
+    } catch {
+      showToast("Failed to process one or more images", "error");
+    }
   };
 
   const removeGalleryImage = (index: number) => {
@@ -76,21 +103,30 @@ export default function ProjectsEditor() {
     setEditing({ ...editing, gallery: newGallery });
   };
 
-  const handleThumbnailUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleThumbnailUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!editing) return;
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      setEditing({ ...editing, thumbnail: reader.result as string });
-    };
-    reader.readAsDataURL(file);
+    if (file.size > MAX_IMAGE_SIZE) {
+      showToast(`Image too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Compressing...`, "info");
+    }
+    try {
+      const dataUrl = await compressImage(file);
+      setEditing({ ...editing, thumbnail: dataUrl });
+    } catch {
+      showToast("Failed to process image", "error");
+    }
   };
 
   const handleVideoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!editing) return;
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_VIDEO_SIZE) {
+      showToast(`Video too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Max ~500KB for localStorage. Use an external URL (YouTube/Vimeo) instead.`, "error");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       setEditing({ ...editing, video: reader.result as string });
@@ -108,7 +144,11 @@ export default function ProjectsEditor() {
     const exists = updated.some((p) => p.id === editing.id);
     const finalList = exists ? updated : [...projects, editing];
     const newConfig = { ...config, projects: finalList } as any;
-    saveConfig(newConfig);
+    const ok = saveConfig(newConfig);
+    if (!ok) {
+      showToast("Save failed — storage quota exceeded. Remove large images/videos or use external URLs.", "error");
+      return;
+    }
     setProjects(finalList);
     closeEditor();
     showToast("Project saved successfully!", "success");

@@ -152,7 +152,11 @@ export async function loadConfig(): Promise<PortfolioConfig> {
 
   // Persist merged for future loads
   if (typeof window !== "undefined") {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mergedConfig));
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mergedConfig));
+    } catch (e) {
+      console.warn("Failed to save config to localStorage (quota exceeded):", e);
+    }
   }
   return mergedConfig as PortfolioConfig;
 }
@@ -188,10 +192,14 @@ export function saveContactSubmission(
   localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(stored));
 }
 
-export function saveConfig(config: PortfolioConfig) {
+export function saveConfig(config: PortfolioConfig): boolean {
   if (typeof window !== "undefined") {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(config));
-    // Dispatch an event so components know config updated without a reload
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(config));
+    } catch (e) {
+      console.error("Failed to save config to localStorage:", e);
+      return false;
+    }
     window.dispatchEvent(new Event("portfolioConfigUpdated"));
   }
 
@@ -203,4 +211,5 @@ export function saveConfig(config: PortfolioConfig) {
       body: JSON.stringify(config),
     }).catch(e => console.error("Failed to save to config.json", e));
   }
+  return true;
 }
