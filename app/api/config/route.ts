@@ -1,18 +1,33 @@
 import { NextResponse } from "next/server";
-import fs from "fs/promises";
-import path from "path";
+import { getRedisClient } from "@/lib/redis";
 
-export async function POST(req: Request) {
+const REDIS_KEY = "portfolio-config";
+
+export async function GET() {
   try {
-    const data = await req.json();
-    const filePath = path.join(process.cwd(), "public", "config.json");
-    
-    // Format JSON with 2 spaces for readability
-    await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf8");
-    
+    const client = await getRedisClient();
+    const config = await client.get(REDIS_KEY);
+    return NextResponse.json(config ? JSON.parse(config) : {});
+  } catch (error) {
+    console.error("Error fetching config:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch config" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const data = await request.json();
+    const client = await getRedisClient();
+    await client.set(REDIS_KEY, JSON.stringify(data));
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Failed to save config.json", error);
-    return NextResponse.json({ error: "Failed to save config.json" }, { status: 500 });
+    console.error("Error saving config:", error);
+    return NextResponse.json(
+      { error: "Failed to save config" },
+      { status: 500 }
+    );
   }
 }
