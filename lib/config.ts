@@ -103,8 +103,6 @@ export interface PortfolioConfig {
 
 const LOCAL_STORAGE_KEY = "portfolio-config";
 const CONTACT_STORAGE_KEY = "portfolio-contact-submissions";
-const DEFAULT_CONFIG_URL = "/config.json";
-
 export async function loadConfig(): Promise<PortfolioConfig> {
   let storedConfig: Partial<PortfolioConfig> = {};
   if (typeof window !== "undefined") {
@@ -118,10 +116,10 @@ export async function loadConfig(): Promise<PortfolioConfig> {
     }
   }
 
-  // Fetch default config from public folder
-  const resp = await fetch(DEFAULT_CONFIG_URL);
+  // Ab /api/config se fetch karo (Redis-backed), fallback config.json ke sath
+  const resp = await fetch("/api/config");
   if (!resp.ok) {
-    throw new Error(`Failed to load default config: ${resp.status}`);
+    throw new Error(`Failed to load config: ${resp.status}`);
   }
   const defaultConfig = (await resp.json()) as PortfolioConfig;
 

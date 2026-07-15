@@ -3,7 +3,7 @@ import { createClient, type RedisClientType } from "redis";
 let client: RedisClientType | null = null;
 
 export async function getRedisClient(): Promise<RedisClientType> {
-  if (!client) {
+  if (!client || !client.isOpen) {
     client = createClient({
       url: process.env.REDIS_URL,
     });

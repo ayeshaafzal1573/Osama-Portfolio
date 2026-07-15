@@ -6,8 +6,15 @@ const REDIS_KEY = "portfolio-config";
 export async function GET() {
   try {
     const client = await getRedisClient();
-    const config = await client.get(REDIS_KEY);
-    return NextResponse.json(config ? JSON.parse(config) : {});
+    const stored = await client.get(REDIS_KEY);
+
+    if (stored) {
+      return NextResponse.json(JSON.parse(stored));
+    }
+
+    // Fallback: agar Redis me kuch nahi hai, default config.json return karo
+    const defaultConfig = await import("@/public/config.json");
+    return NextResponse.json(defaultConfig.default || defaultConfig);
   } catch (error) {
     console.error("Error fetching config:", error);
     return NextResponse.json(
