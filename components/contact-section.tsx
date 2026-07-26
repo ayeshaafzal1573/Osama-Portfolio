@@ -52,6 +52,18 @@ function ContactSkeleton() {
 export function ContactSection() {
   const config = usePortfolioConfig()
 
+  const [formData, setFormData] = useState<ContactSubmission>({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSubmitted, setIsSubmitted] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useScrollReveal()
+
   if (!config) return <ContactSkeleton />
 
   const contactEmail = config?.contact?.email || "Osamaafzal1573@gmail.com"
@@ -64,18 +76,6 @@ export function ContactSection() {
     { platform: "linkedin", url: "https://www.linkedin.com/in/Osamaafzalqadir/", label: "LinkedIn" },
     { platform: "behance", url: "https://www.behance.net/Osamaafzal14", label: "Behance" },
   ]
-
-  const [formData, setFormData] = useState<ContactSubmission>({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
-  })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isSubmitted, setIsSubmitted] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  useScrollReveal()
 
   const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || ""
   const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || ""

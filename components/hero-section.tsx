@@ -49,25 +49,24 @@ export function HeroSection() {
   const config = usePortfolioConfig()
   const hero = config?.hero
 
-  if (!config) return <HeroSkeleton />
-
-  // Read from config, fallback to defaults
-  const heroName = hero?.name || "Muhammad Osama"
-  const heroTitle = hero?.title || "Hi, My Name Is"
-  const heroRoles = hero?.roles?.length || "Social Media Manager"
-  const heroDescription = hero?.description || "Social Media Manager with 2+ years of experience in managing and optimizing social media accounts for businesses. Skilled in content creation, community management, and social media strategy."
-  const heroCtaText = hero?.ctaText || "Let's Build Together"
-  const heroProfileImage = hero?.profileImage || "/Osama.jpeg"
-
   const [typedText, setTypedText] = useState("")
   const [roleIndex, setRoleIndex] = useState(0)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  // Scroll reveal hook
   useScrollReveal()
+
+  // Read from config, fallback to defaults
+  const heroName = hero?.name || "Muhammad Osama"
+  const heroTitle = hero?.title || "Hi, My Name Is"
+  const heroRoles = hero?.roles || ["Social Media Manager"]
+  const heroDescription = hero?.description || "Social Media Manager with 2+ years of experience in managing and optimizing social media accounts for businesses. Skilled in content creation, community management, and social media strategy."
+  const heroCtaText = hero?.ctaText || "Let's Build Together"
+  const heroProfileImage = hero?.profileImage || "/Osama.jpeg"
 
   // Typing effect
   useEffect(() => {
+    if (!config) return
+
     let timer: NodeJS.Timeout
     const currentFullText = heroRoles[roleIndex] || ""
 
@@ -89,14 +88,15 @@ export function HeroSection() {
     }
 
     return () => clearTimeout(timer)
-  }, [typedText, isDeleting, roleIndex, heroRoles])
+  }, [typedText, isDeleting, roleIndex, heroRoles, config])
 
   // Reset typing when roles change from config
   useEffect(() => {
+    if (!config) return
     setTypedText("")
     setRoleIndex(0)
     setIsDeleting(false)
-  }, [JSON.stringify(heroRoles)])
+  }, [JSON.stringify(heroRoles), config])
 
   // Mouse parallax movement using requestAnimationFrame & Lerp for buttery smoothness
   useEffect(() => {
@@ -134,6 +134,8 @@ export function HeroSection() {
       cancelAnimationFrame(animationFrameId)
     }
   }, [])
+
+  if (!config) return <HeroSkeleton />
 
   return (
     <section id="home" className="relative flex min-h-[80vh] items-center justify-center overflow-hidden px-6 pt-24 pb-4">
