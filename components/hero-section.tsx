@@ -11,10 +11,45 @@ import { useScrollReveal } from "@/hooks/use-scroll-reveal"
 import { usePortfolioConfig } from "@/lib/useConfig"
 import Image from "next/image"
 
+function HeroSkeleton() {
+  return (
+    <section className="relative flex min-h-[80vh] items-center justify-center overflow-hidden px-6 pt-24 pb-4">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 py-2 lg:grid-cols-2">
+        <div className="space-y-8">
+          <div className="h-6 w-64 rounded-full bg-gray-300 dark:bg-gray-700 animate-pulse" />
+          <div className="space-y-4">
+            <div className="h-4 w-40 bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
+            <div className="h-12 w-80 bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
+            <div className="h-10 w-60 bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
+            <div className="space-y-2 mt-4">
+              <div className="h-4 w-full bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
+              <div className="h-4 w-3/4 bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
+            </div>
+          </div>
+          <div className="flex gap-4">
+            <div className="h-10 w-24 rounded-xl bg-gray-300 dark:bg-gray-700 animate-pulse" />
+            <div className="h-10 w-24 rounded-xl bg-gray-300 dark:bg-gray-700 animate-pulse" />
+            <div className="h-10 w-24 rounded-xl bg-gray-300 dark:bg-gray-700 animate-pulse" />
+          </div>
+          <div className="flex gap-4">
+            <div className="h-12 w-48 rounded-full bg-gray-300 dark:bg-gray-700 animate-pulse" />
+            <div className="h-12 w-12 rounded-full bg-gray-300 dark:bg-gray-700 animate-pulse" />
+          </div>
+        </div>
+        <div className="flex justify-center lg:justify-end">
+          <div className="h-[28rem] w-72 rounded-[2rem] bg-gray-300 dark:bg-gray-700 animate-pulse" />
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function HeroSection() {
   const containerRef = useRef<HTMLDivElement>(null)
   const config = usePortfolioConfig()
   const hero = config?.hero
+
+  if (!config) return <HeroSkeleton />
 
   // Read from config, fallback to defaults
   const heroName = hero?.name || "Muhammad Osama"

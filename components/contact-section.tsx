@@ -14,8 +14,45 @@ interface ContactSubmission {
   message: string
 }
 
+function ContactSkeleton() {
+  return (
+    <section className="section-shell relative overflow-hidden pb-0">
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-10">
+          <div className="h-6 w-28 rounded-full bg-gray-300 dark:bg-gray-700 animate-pulse mx-auto mb-4" />
+          <div className="h-10 w-56 bg-gray-300 dark:bg-gray-700 rounded animate-pulse mx-auto mb-3" />
+          <div className="h-5 w-96 bg-gray-300 dark:bg-gray-700 rounded animate-pulse mx-auto" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-4">
+            <div className="glass-card rounded-2xl p-6 md:p-8 space-y-6 animate-pulse">
+              <div className="h-6 w-32 bg-gray-300 dark:bg-gray-700 rounded" />
+              <div className="h-4 w-full bg-gray-300 dark:bg-gray-700 rounded" />
+              <div className="h-4 w-3/4 bg-gray-300 dark:bg-gray-700 rounded" />
+              <div className="h-10 w-48 bg-gray-300 dark:bg-gray-700 rounded-xl" />
+            </div>
+          </div>
+          <div className="lg:col-span-8">
+            <div className="glass-card rounded-2xl p-6 md:p-8 space-y-6 animate-pulse">
+              <div className="grid grid-cols-2 gap-6">
+                <div className="h-14 bg-gray-300 dark:bg-gray-700 rounded-2xl" />
+                <div className="h-14 bg-gray-300 dark:bg-gray-700 rounded-2xl" />
+              </div>
+              <div className="h-14 bg-gray-300 dark:bg-gray-700 rounded-2xl" />
+              <div className="h-32 bg-gray-300 dark:bg-gray-700 rounded-2xl" />
+              <div className="h-14 bg-gray-300 dark:bg-gray-700 rounded-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function ContactSection() {
   const config = usePortfolioConfig()
+
+  if (!config) return <ContactSkeleton />
 
   const contactEmail = config?.contact?.email || "Osamaafzal1573@gmail.com"
   const contactHeading = config?.contact?.heading || "Let's Work Together"
@@ -75,7 +112,7 @@ export function ContactSection() {
         }
       }
 
-      saveContactSubmission(formData)
+      await saveContactSubmission(formData)
       setIsSubmitted(true)
       setFormData({ name: "", email: "", subject: "", message: "" })
       setTimeout(() => setIsSubmitted(false), 6000)

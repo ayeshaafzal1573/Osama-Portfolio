@@ -1,5 +1,4 @@
 // lib/config.ts
-// Utility for loading and saving portfolio configuration using localStorage.
 
 export interface ThemeColors {
   primaryColor: string;
@@ -35,7 +34,7 @@ export interface TimelineItem {
 export interface SkillItem {
   name: string;
   level: number;
-  icon: string; // lucide icon name string
+  icon: string;
 }
 
 export interface AboutConfig {
@@ -102,7 +101,7 @@ export interface PortfolioConfig {
 }
 
 const LOCAL_STORAGE_KEY = "portfolio-config";
-const CONTACT_STORAGE_KEY = "portfolio-contact-submissions";
+
 export async function loadConfig(): Promise<PortfolioConfig> {
   let storedConfig: Partial<PortfolioConfig> = {};
   if (typeof window !== "undefined") {
@@ -116,20 +115,15 @@ export async function loadConfig(): Promise<PortfolioConfig> {
     }
   }
 
-  // Ab /api/config se fetch karo (Redis-backed), fallback config.json ke sath
   const resp = await fetch("/api/config");
   if (!resp.ok) {
     throw new Error(`Failed to load config: ${resp.status}`);
   }
-  const defaultConfig = (await resp.json()) as PortfolioConfig;
+  const serverConfig = (await resp.json()) as PortfolioConfig;
 
-  // Deep merge
-  let mergedConfig = deepMerge(defaultConfig, storedConfig);
+  let mergedConfig = deepMerge(serverConfig, storedConfig);
+  mergedConfig.theme = serverConfig.theme;
 
-  // Theme should always come from config.json, not localStorage
-  mergedConfig.theme = defaultConfig.theme;
-
-  // Migration for old theme structure
   if (mergedConfig.theme && !mergedConfig.theme.light) {
     const oldTheme = mergedConfig.theme as any;
     mergedConfig.theme = {
@@ -150,7 +144,6 @@ export async function loadConfig(): Promise<PortfolioConfig> {
     };
   }
 
-  // Persist merged for future loads
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mergedConfig));
@@ -163,7 +156,7 @@ export async function loadConfig(): Promise<PortfolioConfig> {
 
 function deepMerge(target: any, source: any) {
   const isObject = (obj: any) => obj && typeof obj === 'object' && !Array.isArray(obj);
-  
+
   if (!isObject(target) || !isObject(source)) {
     return source !== undefined ? source : target;
   }
@@ -183,13 +176,19 @@ function deepMerge(target: any, source: any) {
   return output;
 }
 
-export function saveContactSubmission(
+export async function saveContactSubmission(
   data: Omit<ContactMessage, "submittedAt">
-): void {
-  if (typeof window === "undefined") return;
-  const stored = JSON.parse(localStorage.getItem(CONTACT_STORAGE_KEY) || "[]") as ContactMessage[];
-  stored.push({ ...data, submittedAt: new Date().toISOString() });
-  localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(stored));
+): Promise<boolean> {
+  try {
+    const resp = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    return resp.ok;
+  } catch {
+    return false;
+  }
 }
 
 export function saveConfig(config: PortfolioConfig): boolean {
@@ -203,13 +202,12 @@ export function saveConfig(config: PortfolioConfig): boolean {
     window.dispatchEvent(new Event("portfolioConfigUpdated"));
   }
 
-  // Attempt to save permanently to config.json
   if (typeof window !== "undefined") {
     fetch("/api/config", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(config),
-    }).catch(e => console.error("Failed to save to config.json", e));
+    }).catch(e => console.error("Failed to save to Supabase", e));
   }
   return true;
 }

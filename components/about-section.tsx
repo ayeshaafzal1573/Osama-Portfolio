@@ -30,9 +30,58 @@ const iconMap: Record<string, React.ComponentType<any>> = {
   User
 };
 
+function AboutSkeleton() {
+  return (
+    <section className="section-shell relative overflow-hidden">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-10">
+          <div className="h-6 w-32 rounded-full bg-gray-300 dark:bg-gray-700 animate-pulse mx-auto mb-4" />
+          <div className="h-10 w-48 bg-gray-300 dark:bg-gray-700 rounded animate-pulse mx-auto" />
+          <div className="mt-4 space-y-2 max-w-3xl mx-auto">
+            <div className="h-4 w-full bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
+            <div className="h-4 w-3/4 bg-gray-300 dark:bg-gray-700 rounded animate-pulse mx-auto" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+          <div className="space-y-6">
+            <div className="h-7 w-48 bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="glass-card rounded-2xl p-6 space-y-3 animate-pulse">
+                <div className="h-4 w-16 bg-gray-300 dark:bg-gray-700 rounded" />
+                <div className="h-5 w-3/4 bg-gray-300 dark:bg-gray-700 rounded" />
+                <div className="h-4 w-full bg-gray-300 dark:bg-gray-700 rounded" />
+                <div className="flex gap-2">
+                  <div className="h-5 w-16 bg-gray-300 dark:bg-gray-700 rounded-full" />
+                  <div className="h-5 w-16 bg-gray-300 dark:bg-gray-700 rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-4">
+            <div className="h-7 w-36 bg-gray-300 dark:bg-gray-700 rounded animate-pulse" />
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="glass-card rounded-2xl p-6 animate-pulse">
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 rounded-xl bg-gray-300 dark:bg-gray-700" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 w-3/4 bg-gray-300 dark:bg-gray-700 rounded" />
+                    <div className="h-2 w-full bg-gray-300 dark:bg-gray-700 rounded-full" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export function AboutSection() {
   useScrollReveal()
   const config = usePortfolioConfig()
+
+  if (!config) return <AboutSkeleton />
 
   const aboutDescription = config?.about?.description ||
     "Full-Stack Developer & UI/UX Designer with 2+ years of experience building modern web and mobile applications. Specialized in scalable eCommerce platforms, admin dashboards, and intuitive user interfaces using MERN, Next.js, React Native, and FastAPI."
